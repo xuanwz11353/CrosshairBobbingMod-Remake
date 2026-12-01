@@ -699,35 +699,41 @@
     "2026-11-30": {
       "curseforge": 1,
       "github": 0,
+      "modrinth": 21,
+      "views": 7
+    },
+    "2026-12-01": {
+      "curseforge": 0,
+      "github": 0,
       "modrinth": 2,
-      "views": 0
+      "views": 9
     }
   },
   "totals": {
-    "modrinth": 2051,
+    "modrinth": 2072,
     "curseforge": 418,
     "github": 17,
-    "views": 597
+    "views": 613
   },
   "snapshots": {
     "curseforge": {
-      "date": "2026-11-30",
+      "date": "2026-12-01",
       "total": 418
     },
     "github": {
-      "date": "2026-11-30",
+      "date": "2026-12-01",
       "total": 17
     }
   },
-  "updated": "2026-11-29T22:35:40.452Z",
+  "updated": "2026-12-01T06:35:17.894Z",
   "sources": {
     "curseforge": "cfwidget"
   },
   "breakdown": {
     "loaders": {
-      "fabric": 10,
-      "neoforge": 7,
-      "unknown": 0
+      "fabric": 40,
+      "neoforge": 1528,
+      "unknown": 526
     },
     "versions": [
       {
@@ -736,7 +742,7 @@
         "loaders": [
           "neoforge"
         ],
-        "downloads": 1737
+        "downloads": 1741
       },
       {
         "name": "Neoforge-1.9.1",
@@ -744,7 +750,7 @@
         "loaders": [
           "neoforge"
         ],
-        "downloads": 168
+        "downloads": 171
       },
       {
         "name": "Fabric-1.9fix",
@@ -752,7 +758,7 @@
         "loaders": [
           "fabric"
         ],
-        "downloads": 55
+        "downloads": 58
       },
       {
         "name": "2.0.0+26.1.2",
@@ -760,7 +766,7 @@
         "loaders": [
           "fabric"
         ],
-        "downloads": 37
+        "downloads": 44
       },
       {
         "name": "neoforge-1.9",
@@ -768,7 +774,7 @@
         "loaders": [
           "neoforge"
         ],
-        "downloads": 30
+        "downloads": 32
       },
       {
         "name": "fabric-1.9",
@@ -776,7 +782,7 @@
         "loaders": [
           "fabric"
         ],
-        "downloads": 28
+        "downloads": 30
       },
       {
         "name": "1.9fix-fabric",
