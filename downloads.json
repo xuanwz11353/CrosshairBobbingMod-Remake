@@ -718,38 +718,44 @@
       "curseforge": 2,
       "github": 0,
       "modrinth": 0,
-      "views": 0
+      "views": 3
     },
     "2026-12-03": {
       "modrinth": 1,
       "views": 5
+    },
+    "2026-12-05": {
+      "curseforge": 4,
+      "github": 0,
+      "modrinth": 0,
+      "views": 0
     }
   },
   "totals": {
     "modrinth": 2081,
-    "curseforge": 423,
+    "curseforge": 427,
     "github": 17,
-    "views": 628
+    "views": 631
   },
   "snapshots": {
     "curseforge": {
-      "date": "2026-12-04",
-      "total": 423
+      "date": "2026-12-05",
+      "total": 427
     },
     "github": {
-      "date": "2026-12-04",
+      "date": "2026-12-05",
       "total": 17
     }
   },
-  "updated": "2026-12-03T17:58:09.471Z",
+  "updated": "2026-12-04T23:04:03.325Z",
   "sources": {
     "curseforge": "cfwidget"
   },
   "breakdown": {
     "loaders": {
-      "fabric": 41,
-      "neoforge": 1529,
-      "unknown": 533
+      "fabric": 10,
+      "neoforge": 7,
+      "unknown": 0
     },
     "versions": [
       {
