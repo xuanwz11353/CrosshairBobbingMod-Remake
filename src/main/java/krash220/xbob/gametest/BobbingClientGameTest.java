@@ -40,7 +40,11 @@ public class BobbingClientGameTest implements FabricClientGameTest {
             // Look at the ground: the offset is a projection of the point in the middle of the screen,
             // so a nearby surface makes the bobbing displacement clearly measurable.
             context.getInput().lookAt(0.0f, 75.0f);
-            context.runOnClient(mc -> mc.options.hideGui = false);
+            context.runOnClient(mc -> {
+                if (mc.gui.hud.isHidden()) {
+                    mc.gui.hud.toggle();
+                }
+            });
             context.waitTicks(20);
             System.out.println("[xbob-gametest] applied=" + MainMod.debugApplied + " offset=" + MainMod.debugOffsetX + "/" + MainMod.debugOffsetY);
 
@@ -72,7 +76,7 @@ public class BobbingClientGameTest implements FabricClientGameTest {
 
             // Crossbow charging: the charge spins the crosshair, so log what drives that animation.
             world.getServer().runOnServer(server -> {
-                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                ServerPlayer player = world.getConnection().getServerPlayer();
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CROSSBOW));
                 player.getInventory().add(new ItemStack(Items.ARROW, 32));
             });
@@ -112,7 +116,7 @@ public class BobbingClientGameTest implements FabricClientGameTest {
                     Constructor<?> constructor = Class.forName("krash220.xbob.game.api.Config$ConfigScreen").getDeclaredConstructor(Screen.class);
 
                     constructor.setAccessible(true);
-                    mc.setScreen((Screen) constructor.newInstance((Screen) null));
+                    mc.setScreenAndShow((Screen) constructor.newInstance((Screen) null));
                 } catch (Exception e) {
                     throw new RuntimeException("failed to open the xbob config screen", e);
                 }
@@ -122,7 +126,7 @@ public class BobbingClientGameTest implements FabricClientGameTest {
             Path configShot = context.takeScreenshot("xbob-3-config");
             Logger.info("config screen screenshot: {}", configShot);
 
-            context.runOnClient(mc -> mc.setScreen(null));
+            context.runOnClient(mc -> mc.setScreenAndShow(null));
             context.waitTicks(5);
         }
     }

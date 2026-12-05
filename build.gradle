@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.19.3'
+    id 'fabric-loom' version '1.19.6'
 }
 
 version = project.mod_version
@@ -22,7 +22,7 @@ repositories {
     maven { url = 'https://api.modrinth.com/maven' }
 }
 
-// Loom 1.19.3 in `fabric.loom.disableObfuscation` mode produces an EMPTY merged
+// Loom 1.19.x in `fabric.loom.disableObfuscation` mode produces an EMPTY merged
 // minecraft-merged.jar (the merge step needs mappings), so the named Minecraft classes
 // never reach the compile classpath. Add the downloaded, already-named client jar directly.
 def minecraftClientJar = file("${gradle.gradleUserHomeDir}/caches/fabric-loom/${project.minecraft_version}/minecraft-client.jar")
@@ -76,6 +76,8 @@ tasks.withType(JavaCompile).configureEach {
     it.options.encoding = 'UTF-8'
 }
 
+// Dev-only harness: runs the Fabric client gametest against the development classes.
+// Usage: gradle xbobGametest [-PdcJar=<dynamiccrosshair jar>]
 tasks.register('xbobGametest', JavaExec) {
     group = 'verification'
     description = 'Runs the xbob Fabric client gametest (creates a world, measures the crosshair)'
@@ -105,6 +107,7 @@ tasks.register('xbobGametest', JavaExec) {
          '--uuid', '00000000000000000000000000000000',
          '--accessToken', '0'
 }
+
 jar {
     from("LICENSE") {
         rename { "${it}_${project.base.archivesName.get()}" }

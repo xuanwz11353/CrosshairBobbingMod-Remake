@@ -1,7 +1,6 @@
 package krash220.xbob.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -17,10 +16,4 @@ public interface GameRendererAccessor {
 
     @Invoker("bobView")
     void xbob$bobView(CameraRenderState state, PoseStack pose);
-
-    @Accessor("spinningEffectTime")
-    float xbob$getSpinningEffectTime();
-
-    @Accessor("spinningEffectSpeed")
-    float xbob$getSpinningEffectSpeed();
 }

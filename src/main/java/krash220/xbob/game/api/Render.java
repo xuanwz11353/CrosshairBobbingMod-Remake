@@ -9,12 +9,12 @@ import krash220.xbob.game.api.bus.GuiBus;
 import krash220.xbob.mixin.GameRendererAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.state.GameRenderState;
 import net.minecraft.client.renderer.state.OptionsRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
@@ -34,7 +34,7 @@ public class Render {
     public static boolean isDebugCrosshair() {
         Minecraft mc = Minecraft.getInstance();
 
-        return mc.options.hideGui || mc.debugEntries.isCurrentlyEnabled(DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR);
+        return mc.gui.hud.isHidden() || mc.debugEntries.isCurrentlyEnabled(DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR);
     }
 
     /**
@@ -44,15 +44,16 @@ public class Render {
      */
     public static void buildCameraMatrix(Matrix4f matrix, float partialTicks, boolean bobbing) {
         Minecraft mc = Minecraft.getInstance();
-        GameRenderState state = mc.gameRenderer.getGameRenderState();
-        CameraRenderState camera = state.levelRenderState.cameraRenderState;
+        GameRenderState state = mc.gameRenderer.gameRenderState();
+        LevelRenderState level = state.levelRenderState;
+        CameraRenderState camera = level.cameraRenderState;
         OptionsRenderState options = state.optionsRenderState;
 
-        // 26.1 draws the HUD (and thus the crosshair) with a dedicated perspective projection built from
-        // the camera's HUD FOV, so use the very same parameters to map view offsets onto the screen.
+        // 26.3 draws the HUD (and thus the crosshair) with the same perspective projection the camera uses:
+        // near = 0.05, far = camera.depthFar, fov = camera.hudFov (degrees), aspect = window width / height.
         float aspect = (float) mc.getWindow().getWidth() / (float) mc.getWindow().getHeight();
 
-        matrix.set(new Matrix4f().perspective((float) Math.toRadians(camera.hudFov), aspect, 0.05f, 100.0f));
+        matrix.set(new Matrix4f().perspective((float) Math.toRadians(camera.hudFov), aspect, 0.05f, camera.depthFar));
 
         if (bobbing) {
             GameRendererAccessor accessor = (GameRendererAccessor) mc.gameRenderer;
@@ -65,22 +66,24 @@ public class Render {
 
             matrix.mul(bob.last().pose());
 
-            distortion(matrix, partialTicks, options);
+            distortion(matrix, level, options);
             modCamera(matrix);
         }
     }
 
-    public static void distortion(Matrix4f matrix, float partialTicks, OptionsRenderState options) {
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer player = mc.player;
+    /**
+     * The nausea / nether portal wobble, copied from 26.3's own render path
+     * (the pre-interpolated values live on {@link PlayerRenderState} now).
+     */
+    public static void distortion(Matrix4f matrix, LevelRenderState level, OptionsRenderState options) {
+        PlayerRenderState player = level.playerRenderState;
 
-        if (player == null) {
+        if (!player.hasPlayer) {
             return;
         }
 
-        float portal = Mth.lerp(partialTicks, player.oPortalEffectIntensity, player.portalEffectIntensity);
-        float nausea = player.getEffectBlendFactor(MobEffects.NAUSEA, partialTicks);
-        float intensity = Math.max(portal, nausea) * (options.screenEffectScale * options.screenEffectScale);
+        float scale = options.screenEffectScale;
+        float intensity = Math.max(player.portalEffectIntensity, player.nauseaEffectIntensity) * (scale * scale);
 
         if (intensity <= 0.0f) {
             return;
@@ -90,9 +93,8 @@ public class Render {
 
         skew *= skew;
 
-        GameRendererAccessor accessor = (GameRendererAccessor) mc.gameRenderer;
         Vector3f axis = new Vector3f(0.0f, Mth.SQRT_OF_TWO / 2.0f, Mth.SQRT_OF_TWO / 2.0f);
-        float angle = (accessor.xbob$getSpinningEffectTime() + partialTicks * accessor.xbob$getSpinningEffectSpeed()) * ((float) Math.PI / 180.0f);
+        float angle = player.spinningEffectAngle * ((float) Math.PI / 180.0f);
 
         matrix.rotate(angle, axis);
         matrix.scale(1.0f / skew, 1.0f, 1.0f);

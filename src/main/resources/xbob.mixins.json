@@ -3,12 +3,11 @@
     "package": "${mod_package}.mixin",
     "compatibilityLevel": "JAVA_25",
     "client": [
-        "GuiMixin",
+        "HudMixin",
         "MultiPlayerGameModeMixin",
         "EntityHurtMixin",
         "GameRendererAccessor",
         "CameraAccessor",
-        "ItemInHandRendererAccessor",
         "LivingEntityAccessor",
         "DynamicCrosshairCompatMixin"
     ],

@@ -1,12 +1,11 @@
 package krash220.xbob.game.api;
 
 import krash220.xbob.mixin.CameraAccessor;
-import krash220.xbob.mixin.ItemInHandRendererAccessor;
 import krash220.xbob.mixin.LivingEntityAccessor;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
@@ -33,7 +32,7 @@ public class Player {
 
     public static float sneakProgress(float partialTicks) {
         Minecraft mc = Minecraft.getInstance();
-        Camera camera = mc.gameRenderer.getMainCamera();
+        Camera camera = mc.gameRenderer.mainCamera();
         Entity entity = camera.entity();
 
         if (entity != null) {
@@ -59,18 +58,18 @@ public class Player {
 
     public static float swingProgress(float partialTicks) {
         Minecraft mc = Minecraft.getInstance();
-        Camera camera = mc.gameRenderer.getMainCamera();
+        Camera camera = mc.gameRenderer.mainCamera();
         LocalPlayer player = mc.player;
 
-        if (player != null && camera.entity() == player && player.swinging) {
-            return player.getAttackAnim(partialTicks);
+        if (player != null && camera.entity() == player && player.isSwinging()) {
+            return player.getSwingAnimation(partialTicks);
         }
 
         return 1.0f;
     }
 
     private static boolean isUsing(LocalPlayer player) {
-        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
 
         return camera.entity() == player && player.isUsingItem();
     }
@@ -154,15 +153,14 @@ public class Player {
 
     public static float changeItemProgress(float partialTicks) {
         Minecraft mc = Minecraft.getInstance();
-        ItemInHandRenderer renderer = mc.gameRenderer.itemInHandRenderer;
-        ItemInHandRendererAccessor accessor = (ItemInHandRendererAccessor) renderer;
-        Camera camera = mc.gameRenderer.getMainCamera();
+        FirstPersonHandsAndItemsRenderState hands = mc.gameRenderer.gameRenderState().levelRenderState.playerRenderState.firstPersonHandsAndItems;
+        Camera camera = mc.gameRenderer.mainCamera();
         LocalPlayer player = mc.player;
 
-        if (player != null && camera.entity() == player && !player.isPassenger() && !player.isUsingItem() && !player.swinging) {
-            float height = (accessor.xbob$getMainHandHeight() - accessor.xbob$getPrevMainHandHeight()) * partialTicks + accessor.xbob$getPrevMainHandHeight();
+        if (player != null && camera.entity() == player && !player.isPassenger() && !player.isUsingItem() && !player.isSwinging()) {
+            float height = (hands.mainHandHeight - hands.oldMainHandHeight) * partialTicks + hands.oldMainHandHeight;
 
-            if (player.getInventory().getSelectedItem().getItem() == accessor.xbob$getMainHandItem().getItem() && lastSlot == player.getInventory().getSelectedSlot()) {
+            if (player.getInventory().getSelectedItem().getItem() == hands.mainHandItem.getItem() && lastSlot == player.getInventory().getSelectedSlot()) {
                 lastHandHeight = Math.max(lastHandHeight, height);
 
                 return lastHandHeight;

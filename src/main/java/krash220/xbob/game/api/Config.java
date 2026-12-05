@@ -110,7 +110,7 @@ public class Config {
         public void onClose() {
             save();
 
-            Minecraft.getInstance().setScreen(this.previous);
+            Minecraft.getInstance().setScreenAndShow(this.previous);
         }
 
         @Override
