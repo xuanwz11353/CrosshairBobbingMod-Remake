@@ -76,6 +76,35 @@ tasks.withType(JavaCompile).configureEach {
     it.options.encoding = 'UTF-8'
 }
 
+tasks.register('xbobGametest', JavaExec) {
+    group = 'verification'
+    description = 'Runs the xbob Fabric client gametest (creates a world, measures the crosshair)'
+
+    def dcJar = project.findProperty('dcJar')
+
+    mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
+    workingDir = file('run')
+    doFirst {
+        workingDir.mkdirs()
+    }
+    classpath = sourceSets.main.runtimeClasspath
+    if (dcJar) {
+        classpath += files(dcJar)
+    }
+
+    jvmArgs '-Dfabric.development=true',
+            '-Dfabric.side=client',
+            "-Dfabric.gameVersion=${project.minecraft_version}",
+            '-Dfabric.client.gametest=true',
+            "-Dfabric.client.gametest.modid=${project.mod_id}",
+            "-Dfabric.client.gametest.test=${project.findProperty('test') ?: 'BobbingClientGameTest'}"
+
+    args '--version', project.minecraft_version.toString(),
+         '--gameDir', '.',
+         '--username', 'Dev',
+         '--uuid', '00000000000000000000000000000000',
+         '--accessToken', '0'
+}
 jar {
     from("LICENSE") {
         rename { "${it}_${project.base.archivesName.get()}" }

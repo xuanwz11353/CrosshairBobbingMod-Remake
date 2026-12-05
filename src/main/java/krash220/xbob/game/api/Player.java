@@ -87,6 +87,10 @@ public class Player {
                 return Math.min(f / 20f, 1.0f);
             } else if (animation == ItemUseAnimation.SPEAR || animation == ItemUseAnimation.TRIDENT) {
                 return Math.min(f / 10f, 1.0f);
+            } else if (animation == ItemUseAnimation.CROSSBOW) {
+                // A crossbow's use duration is the 72000 tick safety cap, so the raw use progress stays near zero.
+                // Vanilla charges it in CrossbowItem.getChargeDuration ticks, so scale against that instead.
+                return Math.min(f / CrossbowItem.getChargeDuration(item, player), 1.0f);
             } else {
                 return f / item.getUseDuration(player);
             }

@@ -7,11 +7,17 @@ import krash220.xbob.MainMod;
 import krash220.xbob.game.api.Config;
 import krash220.xbob.game.api.DynamicCrosshairCompat;
 import krash220.xbob.game.api.Logger;
+import krash220.xbob.game.api.Player;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * In-game verification harness: makes sure the crosshair transform really runs on 26.1 (static GUI pose),
@@ -63,6 +69,42 @@ public class BobbingClientGameTest implements FabricClientGameTest {
                     "crosshair still moved with bobbing disabled (offset " + withoutBob[0] + " / " + withoutBob[1] + ")");
 
             Logger.info("bobbing disabled offsets: {} / {}", withoutBob[0], withoutBob[1]);
+
+            // Crossbow charging: the charge spins the crosshair, so log what drives that animation.
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CROSSBOW));
+                player.getInventory().add(new ItemStack(Items.ARROW, 32));
+            });
+            context.waitTicks(10);
+            // Charge it for real: hold the vanilla "use" key.
+            context.getInput().holdKey(options -> options.keyUse);
+            context.waitTicks(1);
+
+            for (int i = 0; i < 45; i++) {
+                final int tick = i;
+                context.runOnClient(mc -> {
+                    ItemStack stack = mc.player.getUseItem();
+                    Logger.info("xbob-xbow tick={} using={} type={} progress={} remaining={} charged={} mainhand={} item={} angle={} scale={}",
+                            tick,
+                            mc.player.isUsingItem(),
+                            Player.getUsingType(),
+                            String.format(java.util.Locale.ROOT, "%.5f", Player.usingItemProgress(1.0f)),
+                            mc.player.getUseItemRemainingTicks(),
+                            CrossbowItem.isCharged(stack),
+                            mc.player.getMainHandItem().getItem(),
+                            stack.getItem(),
+                            String.format(java.util.Locale.ROOT, "%.4f", MainMod.debugAngle),
+                            String.format(java.util.Locale.ROOT, "%.4f", MainMod.debugScale));
+                });
+                context.waitTick();
+                if (i == 6 || i == 21 || i == 31) {
+                    context.takeScreenshot("xbob-6-xbow-charge-" + i);
+                }
+            }
+
+            context.getInput().releaseKey(options -> options.keyUse);
+            context.takeScreenshot("xbob-5-crossbow");
 
             // Config screen (used by ModMenu): must no longer double-blur the background.
             context.runOnClient(mc -> {

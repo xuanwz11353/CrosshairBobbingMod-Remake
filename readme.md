@@ -5,7 +5,8 @@
 
 * 上游工程：`CrosshairBobbingMod-Remake-1.21.1-fabric-1.21.1`（包名 `krash220.xbob`，GPL-3.0）
 * 目标版本：Minecraft `26.1.2`，Fabric Loader `>=0.18.4`，Fabric API，Java `25`
-* 产物：`build/libs/xbob-2.0.0+26.1.2.jar`（client-only）
+* 产物：`build/libs/xbob-2.0.0+26.1.2-fix.jar`（client-only）
+* 本版为 **fix 版**：修正弩蓄力动画（见 §2.1）
 
 ## 1. 构建
 
@@ -61,6 +62,36 @@ CameraOverhaul（可选，反射）→ 手持物品切换位移，然后把屏�
 `translate(center) → translate(offset) → rotate(angle) → scale(scale, scale*scaleBow) → translate(-center)`
 的顺序应用到 `pose()` 上。
 
+### 2.1 弩蓄力动画修复（xbow 开关）
+
+26.1.2 / 26.3 里弩的 `Item.getUseDuration` 仍是 **72000**（安全上限），原版实际按
+`CrossbowItem.getChargeDuration(stack, player)` = `floor(modifyCrossbowChargingTime(stack, user, 1.25f) * 20)` = **25 tick** 蓄力。
+上游 `usingItemProgress` 对弩走的是 `f / getUseDuration(...)`，得到 ≈0.0004，于是
+`angle += usingProgress / 0.9 * 360` 只转 0.14°（看不见），而 `fract(1 - usingProgress / 0.9) ≈ 1`
+让准星在蓄力第一 tick 就放大到 1.8 倍并保持不变，充满后瞬间弹回 —— 表现为“蓄力动画出错”。
+
+修复（`game/api/Player.java`，与 26.3 移植版同一行）：
+
+```java
+} else if (animation == ItemUseAnimation.CROSSBOW) {
+    // 弩的 useDuration 是 72000 的安全上限，原版按 chargeDuration 蓄力，这里对齐原版
+    return Math.min(f / CrossbowItem.getChargeDuration(item, player), 1.0f);
+} else {
+```
+
+修复后逐 tick 实测（gametest 日志 `xbow_2612.log`）：
+
+| tick | usingProgress | angle | scale |
+| --- | --- | --- | --- |
+| 0 | 0.04 | 13.7° | 1.65 |
+| 6 | 0.28 | 109.5° | 1.38 |
+| 12 | 0.56 | 221.1° | 1.74 |
+| 18 | 0.80 | 316.8° | 1.48 |
+| 21 | 0.92 | 146.6° | 1.00 |
+| 23 | 1.00 | 0° | 1.00 |
+
+即准星在 25 tick 内转满一圈并带缩放，充满（`CrossbowItem.isCharged`）后回到静止状态；
+与 DynamicCrosshair 同时安装时同样生效。
 ## 3. 与 DynamicCrosshair 9.12+26.1 的兼容
 
 DynamicCrosshair 在 26.1 里依然是替换 `Gui.extractCrosshair` 内那次 `GuiGraphicsExtractor.blitSprite` 调用
@@ -85,7 +116,7 @@ DynamicCrosshair 在 26.1 里依然是替换 `Gui.extractCrosshair` 内那次 `G
 java -Dfabric.development=true -Dfabric.side=client -Dfabric.gameVersion=26.1.2 \
      -Dfabric.client.gametest=true -Dfabric.client.gametest.modid=xbob \
      -Dfabric.client.gametest.test=BobbingClientGameTest \
-     -cp "<compileClasspath>;build/libs/xbob-2.0.0+26.1.2.jar;<dynamiccrosshair jar>;<lwjgl natives>" \
+     -cp "<compileClasspath>;build/libs/xbob-2.0.0+26.1.2-fix.jar;<dynamiccrosshair jar>;<lwjgl natives>" \
      net.fabricmc.loader.impl.launch.knot.KnotClient \
      --version 26.1.2 --gameDir ./run --assetsDir ./run/assets --username Dev \
      --uuid 00000000000000000000000000000000 --accessToken 0
@@ -102,6 +133,18 @@ java -Dfabric.development=true -Dfabric.side=client -Dfabric.gameVersion=26.1.2 
 | 未安装 DC | 偏移一致（68 个白色像素 = 原版准星） | 回落正常 |
 
 截图见 `run/screenshots/`（`xbob-1-idle`、`xbob-2-walking`、`xbob-4-walking-nobob`、`xbob-3-config`）。
+
+gametest 里还带一段**弩蓄力探针**：服务端发弩 + 32 支箭，按住 `keyUse` 蓄力 45 tick，
+每 tick 记录 `using / type / progress / remaining / charged / angle / scale`，并在第 6 / 21 / 31 tick
+截图（`xbob-6-xbow-charge-6` / `-21` / `-31`，可见准星在蓄力中旋转）—— 用于回归 2.1 的修复。
+
+一键复跑（`build.gradle` 里的 `xbobGametest` 任务）：
+
+```bash
+export GRADLE_USER_HOME=<repo>/.gradle-home JAVA_HOME=<jdk-25>
+gradle xbobGametest                                          # 不带 DC
+gradle xbobGametest -PdcJar=../dynamiccrosshair-9.12+26.1-fabric.jar   # 带 DC
+```
 
 ## 5. 目录
 
