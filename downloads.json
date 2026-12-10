@@ -751,35 +751,41 @@
     "2026-12-09": {
       "curseforge": 0,
       "github": 0,
+      "modrinth": 7,
+      "views": 12
+    },
+    "2026-12-10": {
+      "curseforge": 2,
+      "github": 0,
       "modrinth": 3,
-      "views": 1
+      "views": 0
     }
   },
   "totals": {
-    "modrinth": 2149,
-    "curseforge": 445,
+    "modrinth": 2156,
+    "curseforge": 447,
     "github": 26,
-    "views": 694
+    "views": 705
   },
   "snapshots": {
     "curseforge": {
-      "date": "2026-12-09",
-      "total": 445
+      "date": "2026-12-10",
+      "total": 447
     },
     "github": {
-      "date": "2026-12-09",
+      "date": "2026-12-10",
       "total": 26
     }
   },
-  "updated": "2026-12-09T01:44:33.930Z",
+  "updated": "2026-12-10T06:09:44.993Z",
   "sources": {
     "curseforge": "cfwidget"
   },
   "breakdown": {
     "loaders": {
       "fabric": 59,
-      "neoforge": 1543,
-      "unknown": 589
+      "neoforge": 1546,
+      "unknown": 594
     },
     "versions": [
       {
@@ -788,7 +794,7 @@
         "loaders": [
           "neoforge"
         ],
-        "downloads": 1750
+        "downloads": 1753
       },
       {
         "name": "Neoforge-1.9.1",
@@ -796,7 +802,7 @@
         "loaders": [
           "neoforge"
         ],
-        "downloads": 190
+        "downloads": 191
       },
       {
         "name": "Fabric-1.9fix",
@@ -804,7 +810,7 @@
         "loaders": [
           "fabric"
         ],
-        "downloads": 65
+        "downloads": 66
       },
       {
         "name": "2.0.0+26.1.2",
@@ -836,7 +842,7 @@
         "loaders": [
           "fabric"
         ],
-        "downloads": 23
+        "downloads": 25
       },
       {
         "name": "2.0.0fix+26.1.2",
