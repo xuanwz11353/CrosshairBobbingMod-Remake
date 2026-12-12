@@ -763,35 +763,41 @@
     "2026-12-11": {
       "curseforge": 3,
       "github": 0,
-      "modrinth": 8,
+      "modrinth": 11,
       "views": 4
+    },
+    "2026-12-12": {
+      "curseforge": 1,
+      "github": 0,
+      "modrinth": 5,
+      "views": 0
     }
   },
   "totals": {
-    "modrinth": 2171,
-    "curseforge": 450,
+    "modrinth": 2179,
+    "curseforge": 451,
     "github": 26,
     "views": 710
   },
   "snapshots": {
     "curseforge": {
-      "date": "2026-12-11",
-      "total": 450
+      "date": "2026-12-12",
+      "total": 451
     },
     "github": {
-      "date": "2026-12-11",
+      "date": "2026-12-12",
       "total": 26
     }
   },
-  "updated": "2026-12-11T07:58:34.974Z",
+  "updated": "2026-12-12T08:06:32.530Z",
   "sources": {
     "curseforge": "cfwidget"
   },
   "breakdown": {
     "loaders": {
-      "fabric": 61,
+      "fabric": 62,
       "neoforge": 1553,
-      "unknown": 602
+      "unknown": 609
     },
     "versions": [
       {
@@ -800,7 +806,7 @@
         "loaders": [
           "neoforge"
         ],
-        "downloads": 1759
+        "downloads": 1760
       },
       {
         "name": "Neoforge-1.9.1",
@@ -808,7 +814,7 @@
         "loaders": [
           "neoforge"
         ],
-        "downloads": 193
+        "downloads": 194
       },
       {
         "name": "Fabric-1.9fix",
@@ -816,7 +822,7 @@
         "loaders": [
           "fabric"
         ],
-        "downloads": 67
+        "downloads": 69
       },
       {
         "name": "2.0.0+26.1.2",
@@ -824,7 +830,15 @@
         "loaders": [
           "fabric"
         ],
-        "downloads": 50
+        "downloads": 51
+      },
+      {
+        "name": "2.0.0+26.3",
+        "platform": "modrinth",
+        "loaders": [
+          "fabric"
+        ],
+        "downloads": 34
       },
       {
         "name": "neoforge-1.9",
@@ -833,14 +847,6 @@
           "neoforge"
         ],
         "downloads": 33
-      },
-      {
-        "name": "2.0.0+26.3",
-        "platform": "modrinth",
-        "loaders": [
-          "fabric"
-        ],
-        "downloads": 31
       },
       {
         "name": "fabric-1.9",
