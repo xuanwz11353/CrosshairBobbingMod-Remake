@@ -811,35 +811,41 @@
     "2026-12-19": {
       "curseforge": 1,
       "github": 0,
-      "modrinth": 3,
+      "modrinth": 14,
+      "views": 3
+    },
+    "2026-12-20": {
+      "curseforge": 0,
+      "github": 1,
+      "modrinth": 1,
       "views": 0
     }
   },
   "totals": {
-    "modrinth": 2234,
-    "curseforge": 464,
-    "github": 26,
-    "views": 745
+    "modrinth": 2247,
+    "curseforge": 428,
+    "github": 27,
+    "views": 748
   },
   "snapshots": {
     "curseforge": {
-      "date": "2026-12-19",
-      "total": 464
+      "date": "2026-12-20",
+      "total": 428
     },
     "github": {
-      "date": "2026-12-19",
-      "total": 26
+      "date": "2026-12-20",
+      "total": 27
     }
   },
-  "updated": "2026-12-18T20:25:16.796Z",
+  "updated": "2026-12-19T19:38:53.096Z",
   "sources": {
-    "curseforge": "cfwidget"
+    "curseforge": "cfmirror"
   },
   "breakdown": {
     "loaders": {
-      "fabric": 73,
-      "neoforge": 1577,
-      "unknown": 651
+      "fabric": 76,
+      "neoforge": 1584,
+      "unknown": 657
     },
     "versions": [
       {
@@ -848,7 +854,7 @@
         "loaders": [
           "neoforge"
         ],
-        "downloads": 1775
+        "downloads": 1777
       },
       {
         "name": "Neoforge-1.9.1",
@@ -856,7 +862,7 @@
         "loaders": [
           "neoforge"
         ],
-        "downloads": 211
+        "downloads": 216
       },
       {
         "name": "Fabric-1.9fix",
@@ -864,7 +870,7 @@
         "loaders": [
           "fabric"
         ],
-        "downloads": 79
+        "downloads": 80
       },
       {
         "name": "2.0.0+26.1.2",
@@ -880,7 +886,15 @@
         "loaders": [
           "fabric"
         ],
-        "downloads": 44
+        "downloads": 46
+      },
+      {
+        "name": "fabric-1.9",
+        "platform": "modrinth",
+        "loaders": [
+          "fabric"
+        ],
+        "downloads": 34
       },
       {
         "name": "neoforge-1.9",
@@ -889,14 +903,6 @@
           "neoforge"
         ],
         "downloads": 34
-      },
-      {
-        "name": "fabric-1.9",
-        "platform": "modrinth",
-        "loaders": [
-          "fabric"
-        ],
-        "downloads": 32
       },
       {
         "name": "2.0.0fix+26.1.2",
@@ -924,7 +930,7 @@
       {
         "name": "1.9fix-neoforge",
         "platform": "github",
-        "downloads": 4
+        "downloads": 5
       },
       {
         "name": "2.0.0-fabric-26.3",
